@@ -42,3 +42,6 @@ Thumbs.db
 # Kok dizindeki basibos makale kopyasi
 /BODIPY_manuscript_humanized.docx
 *.docx
+
+# Kaynak makale PDF'leri (telif; depoya dahil edilmez)
+Makaleler/
