@@ -28,7 +28,13 @@ class CNN1D(nn.Module):
                                   nn.Dropout(p), nn.Linear(256, n_targets))
     def forward(self, tok, padmask=None):
         e = self.emb(tok).transpose(1, 2)                      # [B,emb,L]
-        feats = [torch.relu(c(e)).max(dim=2).values for c in self.convs]
+        feats = []
+        for c in self.convs:
+            h = torch.relu(c(e))                               # [B,ch,L]
+            if padmask is not None:
+                # dolgu konumlari global max-pool'a girmesin; ReLU >= 0 oldugu icin 0 etkisizdir
+                h = h.masked_fill(padmask.unsqueeze(1), 0.0)
+            feats.append(h.max(dim=2).values)
         return self.head(self.drop(torch.cat(feats, dim=1)))
 
 # ---------- SMILES Transformer (sekans) ----------

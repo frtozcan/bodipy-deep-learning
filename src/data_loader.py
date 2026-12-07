@@ -61,7 +61,9 @@ def _mlp_collate(batch):
 def make_mlp_loaders(batch_size=256):
     samples, meta = load_features()
     dss = {sp: MLPDataset(_split(samples, sp), meta) for sp in ['train', 'val', 'test']}
+    # BatchNorm: son egitim yigini tek ornek kalirsa hata verir; yalniz bu durumda son yigin atilir
     loaders = {sp: DataLoader(dss[sp], batch_size=batch_size, shuffle=(sp == 'train'),
+                              drop_last=(sp == 'train' and len(dss[sp]) % batch_size == 1),
                               collate_fn=_mlp_collate) for sp in dss}
     return loaders, meta, dss['train'].X.shape[1]
 

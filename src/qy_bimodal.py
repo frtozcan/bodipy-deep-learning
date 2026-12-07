@@ -23,7 +23,7 @@ from sklearn.metrics import roc_auc_score
 from data_utils import ROOT, SMILES_COL
 from data_loader import load_features
 from train import DEVICE, RESULTS
-from lopo import load_with_refs, MIN_MOL, MIN_QY, EXCLUDE, N_FOLDS
+from lopo import load_with_refs, select_publications, derin_keys
 from feature_extraction import TARGET_NAMES
 
 QY = TARGET_NAMES.index('QY')
@@ -161,13 +161,11 @@ def main():
                           [s for s in samples if s['split'] == 'val'],
                           [s for s in samples if s['split'] == 'test'])
     # (ii) yayin holdout (havuzlanmis harici)
-    g = df.groupby('Reference').agg(mol=(SMILES_COL, 'nunique'), qy=('QY', 'count')) \
-          .sort_values('mol', ascending=False)
-    pubs = [r for r, row in g.iterrows()
-            if row['mol'] >= MIN_MOL and row['qy'] >= MIN_QY and r not in EXCLUDE][:N_FOLDS]
-    ext_mols = set(df.loc[df['Reference'].isin(pubs), SMILES_COL])
-    te_p = [s for s in samples if s['chromophore'] in ext_mols]
-    pool = [s for s in samples if s['chromophore'] not in ext_mols]
+    pubs = select_publications(df)
+    ext_mols = set(df.loc[df['Reference'].isin(pubs), 'mol_key'])      # InChIKey
+    te_p = [s for s in samples if s['mol_key'] in ext_mols]
+    derin_k = derin_keys()      # Derin 2018 bilesikleri (2A, 3A) gelistirme havuzuna girmez
+    pool = [s for s in samples if s['mol_key'] not in ext_mols and s['mol_key'] not in derin_k]
 
     rows = []
     for split_name in ['internal', 'pooled_external']:
@@ -176,10 +174,10 @@ def main():
                 tr, va, te = splits['internal']
             else:
                 rng = np.random.default_rng(seed)
-                mols = sorted({s['chromophore'] for s in pool}); rng.shuffle(mols)
+                mols = sorted({s['mol_key'] for s in pool}); rng.shuffle(mols)
                 vm = set(mols[:max(int(0.12 * len(mols)), 1)])
-                tr = [s for s in pool if s['chromophore'] not in vm]
-                va = [s for s in pool if s['chromophore'] in vm]
+                tr = [s for s in pool if s['mol_key'] not in vm]
+                va = [s for s in pool if s['mol_key'] in vm]
                 te = te_p
             st = stats_from(tr)
             Xtr, ytr = build_xy(tr, st); Xva, yva = build_xy(va, st); Xte, yte = build_xy(te, st)

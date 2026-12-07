@@ -1,0 +1,25 @@
+model,target,mean,min,max,n_first
+1D-CNN,Abs. λmax (nm),3.8,3.0,4.0,0.0
+1D-CNN,Em. λmax (nm),2.8,1.0,4.0,1.0
+1D-CNN,log ε,3.0,2.0,4.0,0.0
+1D-CNN,ΦF (quantum yield),4.4,4.0,5.0,0.0
+GATv2,Abs. λmax (nm),5.0,5.0,5.0,0.0
+GATv2,Em. λmax (nm),5.0,5.0,5.0,0.0
+GATv2,log ε,2.8,1.0,5.0,2.0
+GATv2,ΦF (quantum yield),4.4,1.0,6.0,1.0
+MLP,Abs. λmax (nm),1.6,1.0,2.0,2.0
+MLP,Em. λmax (nm),1.4,1.0,2.0,3.0
+MLP,log ε,1.8,1.0,4.0,3.0
+MLP,ΦF (quantum yield),1.6,1.0,2.0,2.0
+RF,Abs. λmax (nm),3.0,2.0,4.0,0.0
+RF,Em. λmax (nm),3.4,2.0,4.0,0.0
+RF,log ε,3.2,2.0,5.0,0.0
+RF,ΦF (quantum yield),2.8,1.0,4.0,1.0
+Transformer,Abs. λmax (nm),6.0,6.0,6.0,0.0
+Transformer,Em. λmax (nm),6.0,6.0,6.0,0.0
+Transformer,log ε,6.0,6.0,6.0,0.0
+Transformer,ΦF (quantum yield),5.6,5.0,6.0,0.0
+XGBoost,Abs. λmax (nm),1.6,1.0,3.0,3.0
+XGBoost,Em. λmax (nm),2.4,1.0,3.0,1.0
+XGBoost,log ε,4.2,3.0,5.0,0.0
+XGBoost,ΦF (quantum yield),2.2,1.0,3.0,1.0

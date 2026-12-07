@@ -22,14 +22,21 @@ bod = bod[keep].rename(columns={v: k for k, v in TARGETS.items()})
 for k in TARGETS:
     bod[k] = pd.to_numeric(bod[k], errors='coerce')
 
-# --- KROMOFOR-bazli split 70/15/15 (sizinti onleme) ---
+# --- MOLEKUL-bazli split 70/15/15 (sizinti onleme) ---
 # Not: tum BODIPY'ler ayni cekirdek scaffold'u paylasir; bu yuzden Bemis-Murcko
-# scaffold-split anlamsiz -> molekul (Chromophore) bazli rastgele bolme dogru secim.
-mols = bod[SMILES_COL].drop_duplicates().sample(frac=1, random_state=SEED).tolist()
+# scaffold-split anlamsiz -> molekul bazli rastgele bolme.
+# molekul kimligi = InChIKey. Ayni molekulun farkli SMILES/yuk/rezonans yazimlari
+# (veride 5 cift; 607 SMILES -> 602 InChIKey) ayni alt kumeye duser.
+from rdkit import Chem
+_key = {s: Chem.MolToInchiKey(Chem.MolFromSmiles(s)) for s in bod[SMILES_COL].unique()}
+bod['mol_key'] = bod[SMILES_COL].map(_key)
+mols = bod['mol_key'].drop_duplicates().sample(frac=1, random_state=SEED).tolist()
 n = len(mols); n_tr = int(0.70 * n); n_va = int(0.15 * n)
 sp = {m: ('train' if i < n_tr else 'val' if i < n_tr + n_va else 'test')
       for i, m in enumerate(mols)}
-bod['split'] = bod[SMILES_COL].map(sp)
+bod['split'] = bod['mol_key'].map(sp)
+# kontrol: hicbir InChIKey birden fazla alt kumede olmamali
+assert (bod.groupby('mol_key')['split'].nunique() == 1).all(), 'InChIKey alt kumeler arasinda bolundu'
 
 # Klasik dipirometen iskeleti mi, yakin akraba mi (yalnizca ETIKET; filtre DEGIL)
 from data_utils import is_strict_core
@@ -42,7 +49,7 @@ bod.to_csv(OUT, index=False)
 # --- Ozet ---
 print("BODIPY satir:", len(bod), "| benzersiz mol:", bod[SMILES_COL].nunique())
 print("Split (satir) :", bod['split'].value_counts().to_dict())
-print("Split (mol)   :", bod.groupby('split')[SMILES_COL].nunique().to_dict())
+print("Split (mol)   :", bod.groupby('split')['mol_key'].nunique().to_dict(), "| InChIKey:", bod['mol_key'].nunique())
 print("Her split'te hedef doluluk:")
 for s in ['train', 'val', 'test']:
     sub = bod[bod['split'] == s]

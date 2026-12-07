@@ -1,0 +1,25 @@
+model,target,R2,MAE
+1D-CNN,Abs. λmax (nm),0.831 ± 0.020,23.249 ± 1.887
+1D-CNN,Em. λmax (nm),0.807 ± 0.038,25.863 ± 3.031
+1D-CNN,log ε,0.431 ± 0.131,0.159 ± 0.027
+1D-CNN,ΦF (quantum yield),0.361 ± 0.084,0.211 ± 0.016
+GATv2,Abs. λmax (nm),0.810 ± 0.033,25.011 ± 2.719
+GATv2,Em. λmax (nm),0.746 ± 0.054,29.293 ± 4.360
+GATv2,log ε,0.452 ± 0.101,0.159 ± 0.023
+GATv2,ΦF (quantum yield),0.262 ± 0.178,0.212 ± 0.022
+MLP,Abs. λmax (nm),0.879 ± 0.027,19.321 ± 2.904
+MLP,Em. λmax (nm),0.844 ± 0.042,21.476 ± 3.156
+MLP,log ε,0.473 ± 0.115,0.154 ± 0.025
+MLP,ΦF (quantum yield),0.495 ± 0.058,0.186 ± 0.012
+RF,Abs. λmax (nm),0.853 ± 0.012,21.169 ± 2.477
+RF,Em. λmax (nm),0.797 ± 0.060,24.708 ± 5.233
+RF,log ε,0.439 ± 0.114,0.151 ± 0.026
+RF,ΦF (quantum yield),0.417 ± 0.108,0.199 ± 0.019
+Transformer,Abs. λmax (nm),0.672 ± 0.053,34.369 ± 3.829
+Transformer,Em. λmax (nm),0.617 ± 0.107,37.241 ± 6.598
+Transformer,log ε,0.217 ± 0.052,0.199 ± 0.017
+Transformer,ΦF (quantum yield),0.199 ± 0.079,0.233 ± 0.015
+XGBoost,Abs. λmax (nm),0.875 ± 0.030,18.655 ± 2.428
+XGBoost,Em. λmax (nm),0.817 ± 0.060,22.281 ± 4.478
+XGBoost,log ε,0.397 ± 0.107,0.159 ± 0.025
+XGBoost,ΦF (quantum yield),0.469 ± 0.083,0.184 ± 0.018

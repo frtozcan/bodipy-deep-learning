@@ -13,7 +13,8 @@ import shap
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from rdkit import Chem
+from rdkit import Chem, RDLogger
+RDLogger.DisableLog('rdApp.*')
 from rdkit.Chem import AllChem
 
 from data_utils import ROOT
@@ -54,6 +55,46 @@ def bit_to_substructure(samples, top_bits):
                 out[b] = frag
                 want.discard(b)
     return out
+
+def bit_collision_audit(samples, top_bits, split='train'):
+    """Morgan bitinin TUM ortamlari (hash cakismasi denetimi). Egitim molekullerinin her birinde
+    bitin her ortami (atom, yaricap) cikarilir; farkli substruktur SMILES'leri ve kac molekulde
+    gorundukleri sayilir. Cikti satiri: bit, substructure, n_mol, share (o bitin gecen molekullerine oran)."""
+    from collections import Counter, defaultdict
+    want = set(top_bits); frags = defaultdict(Counter); nmol = Counter()
+    seen = set()
+    for s in samples:
+        if s['split'] != split:
+            continue
+        mol = Chem.MolFromSmiles(s['chromophore'])
+        if mol is None:
+            continue
+        ik = Chem.MolToInchiKey(mol)                 # molekul kimligi = InChIKey
+        if ik in seen:
+            continue
+        seen.add(ik)
+        info = {}
+        AllChem.GetMorganFingerprintAsBitVect(mol, 2, nBits=MORGAN_BITS, bitInfo=info)
+        for b in want & set(info):
+            nmol[b] += 1
+            fr_here = set()
+            for atom, rad in info[b]:
+                if rad > 0:                               # merkez atomdan koklenmis SMILES
+                    env = Chem.FindAtomEnvironmentOfRadiusN(mol, rad, atom)
+                    amap = {}
+                    sub_ = Chem.PathToSubmol(mol, env, atomMap=amap)
+                    fr_here.add(Chem.MolToSmiles(sub_, rootedAtAtom=amap[atom]) if sub_.GetNumAtoms()
+                                else mol.GetAtomWithIdx(atom).GetSymbol())
+                else:
+                    fr_here.add(mol.GetAtomWithIdx(atom).GetSymbol() + ' (r=0)')
+            for f in fr_here:
+                frags[b][f] += 1
+    rows = []
+    for b in top_bits:
+        for f, c in frags[b].most_common():
+            rows.append({'bit': b, 'substructure': f, 'n_mol': c, 'share': round(c / max(nmol[b], 1), 3),
+                         'n_distinct_substructures': len(frags[b])})
+    return pd.DataFrame(rows)
 
 def main():
     samples, meta = load_features()
@@ -97,6 +138,11 @@ if __name__ == '__main__':
                           'mean_abs_shap': float(df.loc[df.feature == f'MorganBit_{b}', 'mean_abs_shap'].iloc[0])}
                          for b in top_bits]).sort_values('mean_abs_shap', ascending=False)
     bits.round(5).to_csv(os.path.join(RESULTS, 'shap_bits.csv'), index=False)
+    audit = bit_collision_audit(samples, top_bits)
+    audit.to_csv(os.path.join(RESULTS, 'shap_bits_collisions.csv'), index=False)
+    print("\n=== HASH CAKISMASI DENETIMI (bit basina farkli substruktur sayisi) ===")
+    print(audit.groupby('bit').agg(n_distinct=('n_distinct_substructures', 'first'),
+                                   top=('substructure', 'first'), top_share=('share', 'first')).to_string())
     print("\n=== EN ÖNEMLİ MORGAN BİTLERİ → SUBSTRUKTÜR ===")
     print(bits.to_string(index=False))
 

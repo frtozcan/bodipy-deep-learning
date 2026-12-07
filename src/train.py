@@ -39,18 +39,21 @@ def masked_mse(pred, y, m):
     return se.sum() / m.sum().clamp(min=1.0)
 
 def run_epoch(model, loader, fwd, opt=None):
+    """Epok kaybi = epoktaki toplam maskeli kare hata / gozlenen hedef hucresi sayisi."""
     train = opt is not None
     model.train() if train else model.eval()
-    tot, n = 0.0, 0
-    for batch in loader:
-        if train:
-            opt.zero_grad()
-        pred, Y, M = fwd(model, batch, DEVICE)
-        loss = masked_mse(pred, Y, M)
-        if train:
-            loss.backward(); opt.step()
-        bs = Y.size(0); tot += loss.item() * bs; n += bs
-    return tot / max(n, 1)
+    se_sum, m_sum = 0.0, 0.0
+    with torch.set_grad_enabled(train):              # dogrulamada gradyan tutulmaz
+        for batch in loader:
+            if train:
+                opt.zero_grad()
+            pred, Y, M = fwd(model, batch, DEVICE)
+            loss = masked_mse(pred, Y, M)
+            if train:
+                loss.backward(); opt.step()
+            se_sum += float((((pred - Y) ** 2) * M).sum().item())
+            m_sum += float(M.sum().item())
+    return se_sum / max(m_sum, 1.0)
 
 @torch.no_grad()
 def predict(model, loader, fwd):
@@ -113,6 +116,8 @@ def fit(model, loaders, fwd, name, epochs=300, lr=1e-3, wd=1e-5, patience=30):
     for ep in range(1, epochs + 1):
         tr = run_epoch(model, loaders['train'], fwd, opt)
         va = run_epoch(model, loaders['val'], fwd)
+        if not np.isfinite(va):
+            raise RuntimeError(f"{name}: dogrulama kaybi sonlu degil (epok {ep})")
         if va < best - 1e-4:
             best, bad = va, 0
             best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
@@ -123,6 +128,8 @@ def fit(model, loaders, fwd, name, epochs=300, lr=1e-3, wd=1e-5, patience=30):
         if bad >= patience:
             print(f"  early stop @ ep{ep} (best val {best:.4f})")
             break
+    if best_state is None:
+        raise RuntimeError(f"{name}: gecerli bir checkpoint olusmadi")
     model.load_state_dict(best_state)
     return model
 

@@ -1,0 +1,17 @@
+split,model,target,MAE,R2,rho
+internal,RF,QY,0.191 ± 0.001,0.569 ± 0.006,0.757 ± 0.005
+internal,RF,lambda_abs,17.346 ± 0.121,0.892 ± 0.003,0.957 ± 0.001
+internal,RF,lambda_em,14.385 ± 0.213,0.916 ± 0.003,0.959 ± 0.002
+internal,RF,log_eps,0.146 ± 0.002,0.627 ± 0.008,0.772 ± 0.005
+internal,XGBoost,QY,0.172 ± 0.002,0.642 ± 0.010,0.807 ± 0.011
+internal,XGBoost,lambda_abs,14.723 ± 0.813,0.921 ± 0.009,0.965 ± 0.004
+internal,XGBoost,lambda_em,13.317 ± 0.639,0.933 ± 0.006,0.967 ± 0.003
+internal,XGBoost,log_eps,0.151 ± 0.002,0.617 ± 0.006,0.756 ± 0.007
+pooled_external,RF,QY,0.330 ± 0.004,-0.117 ± 0.017,0.081 ± 0.038
+pooled_external,RF,lambda_abs,35.314 ± 0.108,0.438 ± 0.005,0.674 ± 0.007
+pooled_external,RF,lambda_em,37.784 ± 0.445,0.472 ± 0.007,0.658 ± 0.008
+pooled_external,RF,log_eps,0.204 ± 0.007,0.119 ± 0.051,0.399 ± 0.078
+pooled_external,XGBoost,QY,0.337 ± 0.007,-0.185 ± 0.039,0.069 ± 0.058
+pooled_external,XGBoost,lambda_abs,35.291 ± 1.423,0.446 ± 0.039,0.698 ± 0.018
+pooled_external,XGBoost,lambda_em,37.659 ± 1.059,0.474 ± 0.029,0.677 ± 0.008
+pooled_external,XGBoost,log_eps,0.198 ± 0.007,0.116 ± 0.045,0.434 ± 0.046

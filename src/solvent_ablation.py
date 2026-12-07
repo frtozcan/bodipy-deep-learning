@@ -22,7 +22,7 @@ from scipy.stats import spearmanr
 
 from data_utils import ROOT, SMILES_COL
 from train import DEVICE, RESULTS, DISPLAY
-from lopo import load_with_refs, MIN_MOL, MIN_QY, EXCLUDE, N_FOLDS
+from lopo import load_with_refs, select_publications, derin_keys
 from feature_extraction import TARGET_NAMES
 from solvent_props import raw_vector, FIELDS
 
@@ -162,13 +162,11 @@ def run(tr, va, te, variant, seed, split_name):
 
 if __name__ == '__main__':
     samples, base_meta, df = load_with_refs()
-    g = df.groupby('Reference').agg(mol=(SMILES_COL, 'nunique'), qy=('QY', 'count')) \
-          .sort_values('mol', ascending=False)
-    pubs = [r for r, row in g.iterrows()
-            if row['mol'] >= MIN_MOL and row['qy'] >= MIN_QY and r not in EXCLUDE][:N_FOLDS]
-    ext_mols = set(df.loc[df['Reference'].isin(pubs), SMILES_COL])
-    te_pool = [s for s in samples if s['chromophore'] in ext_mols]
-    pool = [s for s in samples if s['chromophore'] not in ext_mols]
+    pubs = select_publications(df)
+    ext_mols = set(df.loc[df['Reference'].isin(pubs), 'mol_key'])      # InChIKey
+    te_pool = [s for s in samples if s['mol_key'] in ext_mols]
+    derin_k = derin_keys()      # Derin 2018 bilesikleri (2A, 3A) gelistirme havuzuna girmez
+    pool = [s for s in samples if s['mol_key'] not in ext_mols and s['mol_key'] not in derin_k]
     cov = 100 * np.mean([s['solvent'] in __import__('solvent_props').SOLVENTS for s in samples])
     print(f"Fiziksel tablo kapsami: %{cov:.1f} kayit")
 
@@ -181,10 +179,10 @@ if __name__ == '__main__':
                 te = [s for s in samples if s['split'] == 'test']
             else:
                 rng = np.random.default_rng(seed)
-                mols = sorted({s['chromophore'] for s in pool}); rng.shuffle(mols)
+                mols = sorted({s['mol_key'] for s in pool}); rng.shuffle(mols)
                 vm = set(mols[:max(int(0.12 * len(mols)), 1)])
-                tr = [s for s in pool if s['chromophore'] not in vm]
-                va = [s for s in pool if s['chromophore'] in vm]
+                tr = [s for s in pool if s['mol_key'] not in vm]
+                va = [s for s in pool if s['mol_key'] in vm]
                 te = te_pool
             for v in VARIANTS:
                 rows += run(tr, va, te, v, seed, split_name)

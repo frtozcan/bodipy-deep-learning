@@ -1,6 +1,8 @@
 """attention_maps.py - GATv2 attention → atom-düzeyi önem haritaları (5-seed ensemble).
-Derin 2018'in 8 bileşiği + 4-I-fenil analoğu için hangi atomların ΦF tahminini
-sürüklediğini gösterir. Çıktı: results/attention_maps.png, attention_atoms.csv
+Derin 2018'in 8 bileşiği + 4-I-fenil analoğu için kaynak yönünde toplanan dikkat (ortak gövde;
+hedefe özgü DEĞİL, ΦF'yi 'sürükleyen' atomlar olarak yorumlanmamalı). Ham toplam derece/topolojiye
+bağlıdır: makale şekli attention_stability.py'nin derece-normalize zenginleşmesinden (replot_figures.py)
+çizilir. Çıktı: results/attention_maps_raw.png, attention_atoms.csv
 Çalıştır: python src/attention_maps.py
 """
 import os, sys
@@ -126,6 +128,6 @@ if __name__ == '__main__':
         ax.axis('off')
     fig.suptitle('GATv2 attention-derived atom importance (5-seed ensemble)', fontsize=13)
     fig.tight_layout()
-    out = os.path.join(RESULTS, 'attention_maps.png')
+    out = os.path.join(RESULTS, 'attention_maps_raw.png')
     fig.savefig(out, dpi=140); plt.close(fig)
     print("Figür:", out)

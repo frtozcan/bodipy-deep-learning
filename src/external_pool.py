@@ -5,6 +5,8 @@ Avantaj: (i) ~200+ molekul -> istatistiksel guc, (ii) genis spektral aralik -> R
 (LOPO'daki katman-ici negatif R2 artefakti kalkar), (iii) yayin bazinda kirilim da verilir.
 Cikti: results/extpool_summary.csv, extpool_perpub.csv, extpool_parity.png, extpool_log
 Calistir: python src/external_pool.py
+          python src/external_pool.py --exclude-derin   (Derin 2018 ile ortusen molekulleri,
+          ornegin 2A ve 3A, egitim havuzundan da cikarir; ciktilar extpool_noleak_* adini alir)
 """
 import os, sys
 sys.stdout.reconfigure(encoding='utf-8')
@@ -24,9 +26,11 @@ from model import MLP, CNN1D, SMILESTransformer, GATv2Net
 from train import fit, predict, fwd_mlp, fwd_seq, fwd_graph, DEVICE, DISPLAY, RESULTS
 from feature_extraction import TARGET_NAMES
 from external_test import featurize_external
-from lopo import load_with_refs, fold_meta, build_loaders, MIN_MOL, MIN_QY, EXCLUDE, N_FOLDS
+from lopo import load_with_refs, fold_meta, build_loaders, select_publications, derin_keys
 
 SEEDS = [0, 1, 2, 3, 4]
+EXCLUDE_DERIN = '--exclude-derin' in sys.argv
+TAG = 'extpool_noleak' if EXCLUDE_DERIN else 'extpool'
 EXT_CSV = os.path.join(ROOT, 'data', 'external', 'derin2018.csv')
 
 def metrics(pred, y, mask, tag, model, seed, extra=None):
@@ -53,28 +57,32 @@ def main():
     torch.backends.cudnn.benchmark = False
     samples, base_meta, df = load_with_refs()
 
-    g = df.groupby('Reference').agg(mol=(SMILES_COL, 'nunique'),
-                                    qy=('QY', 'count')).sort_values('mol', ascending=False)
-    pubs = [r for r, row in g.iterrows()
-            if row['mol'] >= MIN_MOL and row['qy'] >= MIN_QY and r not in EXCLUDE][:N_FOLDS]
-    ext_mols = set(df.loc[df['Reference'].isin(pubs), SMILES_COL])
+    pubs = select_publications(df)
+    ext_mols = set(df.loc[df['Reference'].isin(pubs), 'mol_key'])      # InChIKey
 
-    te = [s for s in samples if s['chromophore'] in ext_mols]
-    pool = [s for s in samples if s['chromophore'] not in ext_mols]
+    te = [s for s in samples if s['mol_key'] in ext_mols]
+    pool = [s for s in samples if s['mol_key'] not in ext_mols]
+    if EXCLUDE_DERIN:
+        # Derin 2018 bilesikleri (kanonik SMILES) egitim havuzunda olmamali
+        derin_k = derin_keys()
+        n0, m0 = len(pool), len({s['mol_key'] for s in pool})
+        pool = [s for s in pool if s['mol_key'] not in derin_k]
+        print(f"Derin 2018 ile ortusen {m0 - len({s['mol_key'] for s in pool})} molekul / "
+              f"{n0 - len(pool)} kayit egitim havuzundan cikarildi")
     print(f"Harici havuz: {len(pubs)} yayin | {len(ext_mols)} molekul | {len(te)} kayit")
-    print(f"Egitim havuzu: {len({s['chromophore'] for s in pool})} molekul | {len(pool)} kayit")
+    print(f"Egitim havuzu: {len({s['mol_key'] for s in pool})} molekul | {len(pool)} kayit")
 
     # Derin 2018 (veri tabani disi) ayri set
     dfd = pd.read_csv(EXT_CSV)
     derin = featurize_external(dfd, base_meta['vocab'])
 
-    rows, perpub, preds_store = [], [], {}
+    rows, perpub, preds_store, pred_rows = [], [], {}, []
     for seed in SEEDS:
         rng = np.random.default_rng(seed)
-        mols = sorted({s['chromophore'] for s in pool}); rng.shuffle(mols)
+        mols = sorted({s['mol_key'] for s in pool}); rng.shuffle(mols)
         val_mols = set(mols[:max(int(0.12 * len(mols)), 1)])
-        tr = [s for s in pool if s['chromophore'] not in val_mols]
-        va = [s for s in pool if s['chromophore'] in val_mols]
+        tr = [s for s in pool if s['mol_key'] not in val_mols]
+        va = [s for s in pool if s['mol_key'] in val_mols]
         meta = fold_meta(base_meta, tr)
         L = build_loaders(tr, va, te, meta)
         sdm = np.array(meta['solv_desc_mean'], dtype=np.float32)
@@ -92,10 +100,17 @@ def main():
         for name, key, fwd, build in cfg:
             torch.manual_seed(seed); np.random.seed(seed)
             print(f"\n--- seed {seed} | {name} ---")
-            m = fit(build(), L[key], fwd, name, patience=25)
+            m = fit(build(), L[key], fwd, name, patience=30)
             ps, ys, ms = predict(m, L[key]['test'], fwd)
             P, Y = destandardize(ps, meta), destandardize(ys, meta)
             rows += metrics(P, Y, ms, 'pooled_external', name, seed)
+            for i, smp in enumerate(te):                  # nokta bazinda tahminler (sekil icin)
+                for j, t in enumerate(TARGET_NAMES):
+                    if ms[i, j] > 0:
+                        pred_rows.append({'set': 'pooled_external', 'model': name, 'seed': seed,
+                                          'id': smp['chromophore'], 'solvent': smp['solvent'],
+                                          'publication': smp['ref'], 'target': DISPLAY.get(t, t),
+                                          'measured': float(Y[i, j]), 'predicted': float(P[i, j])})
             preds_store.setdefault(name, []).append((P, Y, ms))
             # yayin bazinda kirilim
             refs = np.array([s['ref'] for s in te])
@@ -106,21 +121,28 @@ def main():
                                       extra={'publication': pub})
             # Derin 2018
             dp, dy, dm = predict(m, dl[key], fwd)
-            rows += metrics(destandardize(dp, meta), destandardize(dy, meta), dm,
-                            'derin2018', name, seed)
-    return pd.DataFrame(rows), pd.DataFrame(perpub), preds_store, base_meta
+            DP, DY = destandardize(dp, meta), destandardize(dy, meta)
+            rows += metrics(DP, DY, dm, 'derin2018', name, seed)
+            for i, cid in enumerate(dfd['id']):
+                for j, t in enumerate(TARGET_NAMES):
+                    pred_rows.append({'set': 'derin2018', 'model': name, 'seed': seed, 'id': cid,
+                                      'solvent': 'ClC(Cl)Cl', 'publication': 'Derin 2018',
+                                      'target': DISPLAY.get(t, t),
+                                      'measured': float(DY[i, j]), 'predicted': float(DP[i, j])})
+    return pd.DataFrame(rows), pd.DataFrame(perpub), preds_store, base_meta, pd.DataFrame(pred_rows)
 
 if __name__ == '__main__':
-    raw, perpub, preds, meta = main()
-    raw.to_csv(os.path.join(RESULTS, 'extpool_raw.csv'), index=False)
-    perpub.to_csv(os.path.join(RESULTS, 'extpool_perpub.csv'), index=False)
+    raw, perpub, preds, meta, pred_df = main()
+    pred_df.to_csv(os.path.join(RESULTS, f'{TAG}_predictions.csv'), index=False)
+    raw.to_csv(os.path.join(RESULTS, f'{TAG}_raw.csv'), index=False)
+    perpub.to_csv(os.path.join(RESULTS, f'{TAG}_perpub.csv'), index=False)
 
     summ = raw.groupby(['set', 'model', 'target'])[['MAE', 'R2', 'rho']].agg(['mean', 'std'])
     out = pd.DataFrame(index=summ.index)
     for met in ['MAE', 'R2', 'rho']:
         out[met] = [f"{a:.3f} ± {b:.3f}" for a, b in zip(summ[(met, 'mean')], summ[(met, 'std')])]
     out = out.reset_index()
-    out.to_csv(os.path.join(RESULTS, 'extpool_summary.csv'), index=False)
+    out.to_csv(os.path.join(RESULTS, f'{TAG}_summary.csv'), index=False)
 
     for tag in ['pooled_external', 'derin2018']:
         s = out[out['set'] == tag]
@@ -131,7 +153,8 @@ if __name__ == '__main__':
         print(f"--- Spearman rho ---")
         print(s.pivot(index='model', columns='target', values='rho').to_string())
 
-    # Parity: havuzlanmis harici set (seed 0 tahminleri)
+    # Parity: havuzlanmis harici set (seed 0 tahminleri), 300 dpi
+    plt.rcParams.update({'font.size': 12, 'axes.titlesize': 12, 'legend.fontsize': 10})
     targets = [DISPLAY.get(t, t) for t in TARGET_NAMES]
     fig, axes = plt.subplots(1, 4, figsize=(17, 4.5))
     for ax, j in zip(axes, range(4)):
@@ -145,7 +168,7 @@ if __name__ == '__main__':
         ax.set_xlabel('Measured'); ax.set_ylabel('Predicted')
         if j == 0:
             ax.legend(fontsize=8)
-    fig.suptitle('Pooled external validation: 12 held-out publications (~200 BODIPY dyes)')
+    fig.suptitle('Publication-grouped holdout: 12 held-out publications (190 BODIPY dyes)')
     fig.tight_layout()
-    p = os.path.join(RESULTS, 'extpool_parity.png'); fig.savefig(p, dpi=130); plt.close(fig)
+    p = os.path.join(RESULTS, f'{TAG}_parity.png'); fig.savefig(p, dpi=300); plt.close(fig)
     print('\nFigur:', p)

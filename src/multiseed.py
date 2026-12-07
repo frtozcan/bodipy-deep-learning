@@ -1,5 +1,6 @@
 """multiseed.py - 4 mimariyi N seed ile eğit; iç test + harici test için mean±std üret.
-Veri bölmesi SABİT (bodipy.csv, split seed=42); değişen: model init + eğitim stokastikliği.
+Veri bölmesi SABİT (bodipy.csv, split seed=42, molekül kimliği InChIKey); değişen: model init + eğitim stokastikliği.
+test kümesindeki nokta bazında tahminler results/multiseed_internal_predictions.csv dosyasına yazılır.
 Çıktı: results/multiseed_{internal,external}_{raw,summary}.csv,
        results/multiseed_R2.png, results/multiseed_external_MAE.png
 Çalıştır: python src/multiseed.py
@@ -19,7 +20,7 @@ from torch_geometric.loader import DataLoader as GeoLoader
 from data_utils import ROOT, SMILES_COL
 from data_loader import (make_mlp_loaders, make_seq_loaders, make_graph_loaders,
                          destandardize, MLPDataset, SeqDataset, _mlp_collate,
-                         _seq_collate, _to_data, _tgt_stats, load_features)
+                         _seq_collate, _to_data, _tgt_stats, load_features, _split)
 from model import MLP, CNN1D, SMILESTransformer, GATv2Net
 from train import (fit, predict, evaluate, fwd_mlp, fwd_seq, fwd_graph,
                    DEVICE, DISPLAY, RESULTS)
@@ -28,6 +29,10 @@ from feature_extraction import TARGET_NAMES
 
 SEEDS = [0, 1, 2, 3, 4]
 EXT_CSV = os.path.join(ROOT, 'data', 'external', 'derin2018.csv')
+
+def _complete(a):
+    assert not np.isnan(a).any(), 'Derin 2018 hedeflerinde eksik deger var'
+    return a
 
 def build_external_loaders(meta):
     df = pd.read_csv(EXT_CSV)
@@ -39,16 +44,17 @@ def build_external_loaders(meta):
         'mlp': DataLoader(MLPDataset(ext, meta), batch_size=8, shuffle=False, collate_fn=_mlp_collate),
         'seq': DataLoader(SeqDataset(ext, meta), batch_size=8, shuffle=False, collate_fn=_seq_collate),
         'graph': GeoLoader([_to_data(s, sdm, sds, tm, ts) for s in ext], batch_size=8, shuffle=False),
-    }, df[TARGET_NAMES].values.astype(float)
+    }, _complete(df[TARGET_NAMES].values.astype(float))
 
 def main():
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     print("Device:", DEVICE, "| seeds:", SEEDS)
-    _, meta = load_features()
+    samples, meta = load_features()
     ext_loaders, measured = build_external_loaders(meta)
+    test_samples = _split(samples, 'test')       # test yukleyicisiyle ayni sira (shuffle=False)
 
-    int_rows, ext_rows = [], []
+    int_rows, ext_rows, pt_rows = [], [], []
     for seed in SEEDS:
         print(f"\n{'='*20} SEED {seed} {'='*20}")
         torch.manual_seed(seed); np.random.seed(seed)
@@ -71,7 +77,14 @@ def main():
 
             # iç test
             ps, ys, ms = predict(model, loaders['test'], fwd)
-            tbl, _, _ = evaluate(ps, ys, ms, meta)
+            tbl, P, Yd = evaluate(ps, ys, ms, meta)
+            assert len(P) == len(test_samples)
+            for i, smp in enumerate(test_samples):        # nokta bazinda tahminler (bootstrap GA icin)
+                for j, t in enumerate(TARGET_NAMES):
+                    if ms[i, j] > 0:
+                        pt_rows.append({'seed': seed, 'model': name, 'chromophore': smp['chromophore'],
+                                        'solvent': smp['solvent'], 'target': DISPLAY.get(t, t),
+                                        'measured': float(Yd[i, j]), 'predicted': float(P[i, j])})
             for _, r in tbl.iterrows():
                 int_rows.append({'seed': seed, 'model': name,
                                  'target': DISPLAY.get(r['target'], r['target']),
@@ -90,6 +103,7 @@ def main():
     int_df = pd.DataFrame(int_rows); ext_df = pd.DataFrame(ext_rows)
     int_df.to_csv(os.path.join(RESULTS, 'multiseed_internal_raw.csv'), index=False)
     ext_df.to_csv(os.path.join(RESULTS, 'multiseed_external_raw.csv'), index=False)
+    pd.DataFrame(pt_rows).to_csv(os.path.join(RESULTS, 'multiseed_internal_predictions.csv'), index=False)
     return int_df, ext_df, meta
 
 def summarize(df, metrics, fname):

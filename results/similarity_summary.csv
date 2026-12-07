@@ -1,0 +1,5 @@
+set,count,mean,std,min,25%,50%,75%,max
+Derin vs holdout training pool,8.0,0.594,0.139,0.406,0.508,0.552,0.714,0.795
+Derin vs main-split train,8.0,0.6,0.148,0.406,0.513,0.552,0.714,0.837
+internal test,91.0,0.736,0.15,0.259,0.66,0.75,0.838,1.0
+publication holdout,190.0,0.503,0.14,0.277,0.394,0.47,0.599,1.0

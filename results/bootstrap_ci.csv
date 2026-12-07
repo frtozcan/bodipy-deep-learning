@@ -1,0 +1,193 @@
+set,target,model,metric,n_molecules,estimate,ci_low,ci_high
+derin2018,Abs. λmax (nm),1D-CNN,MAE,8,8.6465,6.2141,11.9239
+derin2018,Abs. λmax (nm),1D-CNN,R2,8,-20.5515,-67.9501,-9.9282
+derin2018,Abs. λmax (nm),1D-CNN,rho,8,-0.1374,-0.845,0.4633
+derin2018,Abs. λmax (nm),GATv2,MAE,8,24.5003,19.3591,30.2174
+derin2018,Abs. λmax (nm),GATv2,R2,8,-178.8317,-875.3704,-81.4613
+derin2018,Abs. λmax (nm),GATv2,rho,8,0.5374,-0.078,0.9111
+derin2018,Abs. λmax (nm),MLP,MAE,8,19.077,13.9288,25.0265
+derin2018,Abs. λmax (nm),MLP,R2,8,-101.2162,-481.7774,-51.0831
+derin2018,Abs. λmax (nm),MLP,rho,8,0.3952,-0.3333,0.8519
+derin2018,Abs. λmax (nm),Transformer,MAE,8,25.3351,17.4832,33.3574
+derin2018,Abs. λmax (nm),Transformer,R2,8,-181.7221,-854.5977,-104.09
+derin2018,Abs. λmax (nm),Transformer,rho,8,0.8121,0.5312,0.9139
+derin2018,Em. λmax (nm),1D-CNN,MAE,8,12.5928,8.216,19.0412
+derin2018,Em. λmax (nm),1D-CNN,R2,8,-8.9499,-33.6054,-3.4813
+derin2018,Em. λmax (nm),1D-CNN,rho,8,-0.2238,-0.8786,0.4402
+derin2018,Em. λmax (nm),GATv2,MAE,8,38.2814,32.2696,43.579
+derin2018,Em. λmax (nm),GATv2,R2,8,-79.7881,-564.9142,-40.8839
+derin2018,Em. λmax (nm),GATv2,rho,8,0.3571,-0.4462,0.9291
+derin2018,Em. λmax (nm),MLP,MAE,8,28.1487,16.3982,40.7443
+derin2018,Em. λmax (nm),MLP,R2,8,-49.4526,-367.861,-16.1087
+derin2018,Em. λmax (nm),MLP,rho,8,0.0857,-0.7215,0.8321
+derin2018,Em. λmax (nm),Transformer,MAE,8,28.8041,18.2801,38.4769
+derin2018,Em. λmax (nm),Transformer,R2,8,-44.1041,-362.3047,-19.5276
+derin2018,Em. λmax (nm),Transformer,rho,8,0.7857,0.3622,0.9507
+derin2018,log ε,1D-CNN,MAE,8,0.0728,0.0545,0.1031
+derin2018,log ε,1D-CNN,R2,8,-3.451,-18.8039,-1.0793
+derin2018,log ε,1D-CNN,rho,8,-0.181,-0.5781,0.184
+derin2018,log ε,GATv2,MAE,8,0.0884,0.068,0.1081
+derin2018,log ε,GATv2,R2,8,-5.9902,-35.9713,-3.6284
+derin2018,log ε,GATv2,rho,8,0.1905,-0.0401,0.3846
+derin2018,log ε,MLP,MAE,8,0.0789,0.0449,0.1214
+derin2018,log ε,MLP,R2,8,-4.7182,-23.334,-1.0055
+derin2018,log ε,MLP,rho,8,-0.1143,-0.8963,0.8359
+derin2018,log ε,Transformer,MAE,8,0.0661,0.0482,0.0873
+derin2018,log ε,Transformer,R2,8,-2.4958,-10.9116,-0.7983
+derin2018,log ε,Transformer,rho,8,-0.0667,-0.5089,0.4575
+derin2018,ΦF (quantum yield),1D-CNN,MAE,8,0.1272,0.0848,0.1713
+derin2018,ΦF (quantum yield),1D-CNN,R2,8,0.6915,-1.451,0.8227
+derin2018,ΦF (quantum yield),1D-CNN,rho,8,0.7048,-0.0422,1.0
+derin2018,ΦF (quantum yield),GATv2,MAE,8,0.2255,0.1487,0.2997
+derin2018,ΦF (quantum yield),GATv2,R2,8,-0.0388,-9.0976,0.1803
+derin2018,ΦF (quantum yield),GATv2,rho,8,0.3667,-0.3846,0.7772
+derin2018,ΦF (quantum yield),MLP,MAE,8,0.2143,0.1302,0.3098
+derin2018,ΦF (quantum yield),MLP,R2,8,0.1266,-6.1892,0.524
+derin2018,ΦF (quantum yield),MLP,rho,8,0.2571,-0.5671,0.8165
+derin2018,ΦF (quantum yield),Transformer,MAE,8,0.1597,0.1209,0.1997
+derin2018,ΦF (quantum yield),Transformer,R2,8,0.4935,-4.6956,0.6693
+derin2018,ΦF (quantum yield),Transformer,rho,8,0.4571,-0.3215,0.8029
+internal,Abs. λmax (nm),1D-CNN,MAE,88,20.5611,16.9644,24.3301
+internal,Abs. λmax (nm),1D-CNN,R2,88,0.8892,0.8364,0.9182
+internal,Abs. λmax (nm),1D-CNN,rho,88,0.9562,0.9217,0.9694
+internal,Abs. λmax (nm),GATv2,MAE,88,20.5175,16.5693,24.7989
+internal,Abs. λmax (nm),GATv2,R2,88,0.8677,0.8021,0.9057
+internal,Abs. λmax (nm),GATv2,rho,88,0.9507,0.9135,0.9655
+internal,Abs. λmax (nm),MLP,MAE,88,17.0437,13.6033,20.6665
+internal,Abs. λmax (nm),MLP,R2,88,0.914,0.845,0.9516
+internal,Abs. λmax (nm),MLP,rho,88,0.9567,0.9146,0.9753
+internal,Abs. λmax (nm),RF,MAE,88,17.346,13.1063,22.286
+internal,Abs. λmax (nm),RF,R2,88,0.8919,0.8267,0.9375
+internal,Abs. λmax (nm),RF,rho,88,0.9568,0.9178,0.9743
+internal,Abs. λmax (nm),Transformer,MAE,88,36.2119,29.6737,43.0038
+internal,Abs. λmax (nm),Transformer,R2,88,0.642,0.4629,0.7622
+internal,Abs. λmax (nm),Transformer,rho,88,0.85,0.7253,0.9091
+internal,Abs. λmax (nm),XGBoost,MAE,88,14.7232,11.3547,18.6066
+internal,Abs. λmax (nm),XGBoost,R2,88,0.9213,0.8636,0.9547
+internal,Abs. λmax (nm),XGBoost,rho,88,0.9645,0.9325,0.9779
+internal,Em. λmax (nm),1D-CNN,MAE,89,18.7138,15.9005,22.1435
+internal,Em. λmax (nm),1D-CNN,R2,89,0.8943,0.8444,0.9252
+internal,Em. λmax (nm),1D-CNN,rho,89,0.9399,0.8932,0.9604
+internal,Em. λmax (nm),GATv2,MAE,89,20.1124,17.1946,23.5152
+internal,Em. λmax (nm),GATv2,R2,89,0.877,0.8296,0.9079
+internal,Em. λmax (nm),GATv2,rho,89,0.9353,0.8864,0.9543
+internal,Em. λmax (nm),MLP,MAE,89,13.9003,11.6518,16.5219
+internal,Em. λmax (nm),MLP,R2,89,0.9346,0.8901,0.961
+internal,Em. λmax (nm),MLP,rho,89,0.9609,0.9209,0.9761
+internal,Em. λmax (nm),RF,MAE,89,14.385,11.0689,18.3235
+internal,Em. λmax (nm),RF,R2,89,0.9156,0.8737,0.9476
+internal,Em. λmax (nm),RF,rho,89,0.9591,0.9271,0.9712
+internal,Em. λmax (nm),Transformer,MAE,89,35.4318,29.834,41.8103
+internal,Em. λmax (nm),Transformer,R2,89,0.6234,0.452,0.7303
+internal,Em. λmax (nm),Transformer,rho,89,0.8234,0.7052,0.8845
+internal,Em. λmax (nm),XGBoost,MAE,89,13.3165,10.4636,16.6516
+internal,Em. λmax (nm),XGBoost,R2,89,0.9332,0.8918,0.9589
+internal,Em. λmax (nm),XGBoost,rho,89,0.9674,0.9368,0.978
+internal,log ε,1D-CNN,MAE,64,0.1408,0.0976,0.1868
+internal,log ε,1D-CNN,R2,64,0.5961,0.3333,0.7904
+internal,log ε,1D-CNN,rho,64,0.7567,0.593,0.8771
+internal,log ε,GATv2,MAE,64,0.1513,0.1122,0.1946
+internal,log ε,GATv2,R2,64,0.5594,0.3137,0.7319
+internal,log ε,GATv2,rho,64,0.7619,0.6119,0.8585
+internal,log ε,MLP,MAE,64,0.1399,0.1057,0.1802
+internal,log ε,MLP,R2,64,0.6257,0.4316,0.7588
+internal,log ε,MLP,rho,64,0.7993,0.6826,0.875
+internal,log ε,RF,MAE,64,0.1455,0.111,0.1814
+internal,log ε,RF,R2,64,0.6268,0.4192,0.7582
+internal,log ε,RF,rho,64,0.7722,0.6343,0.8575
+internal,log ε,Transformer,MAE,64,0.19,0.1452,0.2436
+internal,log ε,Transformer,R2,64,0.3354,0.0312,0.5418
+internal,log ε,Transformer,rho,64,0.5711,0.3238,0.7548
+internal,log ε,XGBoost,MAE,64,0.1514,0.1192,0.1842
+internal,log ε,XGBoost,R2,64,0.6166,0.406,0.7469
+internal,log ε,XGBoost,rho,64,0.7557,0.6147,0.853
+internal,ΦF (quantum yield),1D-CNN,MAE,86,0.2336,0.1971,0.2698
+internal,ΦF (quantum yield),1D-CNN,R2,86,0.3956,0.2101,0.5403
+internal,ΦF (quantum yield),1D-CNN,rho,86,0.6167,0.4597,0.739
+internal,ΦF (quantum yield),GATv2,MAE,86,0.2007,0.1716,0.2321
+internal,ΦF (quantum yield),GATv2,R2,86,0.5336,0.4018,0.6378
+internal,ΦF (quantum yield),GATv2,rho,86,0.7329,0.6305,0.8088
+internal,ΦF (quantum yield),MLP,MAE,86,0.1942,0.1633,0.2251
+internal,ΦF (quantum yield),MLP,R2,86,0.5801,0.4705,0.6728
+internal,ΦF (quantum yield),MLP,rho,86,0.7821,0.6921,0.8505
+internal,ΦF (quantum yield),RF,MAE,86,0.1907,0.1553,0.2275
+internal,ΦF (quantum yield),RF,R2,86,0.569,0.4127,0.6904
+internal,ΦF (quantum yield),RF,rho,86,0.7569,0.6235,0.8506
+internal,ΦF (quantum yield),Transformer,MAE,86,0.2583,0.2243,0.2965
+internal,ΦF (quantum yield),Transformer,R2,86,0.2268,0.0346,0.3582
+internal,ΦF (quantum yield),Transformer,rho,86,0.4708,0.324,0.589
+internal,ΦF (quantum yield),XGBoost,MAE,86,0.1723,0.1402,0.2052
+internal,ΦF (quantum yield),XGBoost,R2,86,0.642,0.5181,0.7385
+internal,ΦF (quantum yield),XGBoost,rho,86,0.8067,0.7195,0.8649
+pooled_external,Abs. λmax (nm),1D-CNN,MAE,190,34.6752,30.8825,38.5602
+pooled_external,Abs. λmax (nm),1D-CNN,R2,190,0.4587,0.2686,0.5862
+pooled_external,Abs. λmax (nm),1D-CNN,rho,190,0.7089,0.6275,0.772
+pooled_external,Abs. λmax (nm),GATv2,MAE,190,41.3247,38.1922,44.6517
+pooled_external,Abs. λmax (nm),GATv2,R2,190,0.2747,0.0872,0.4032
+pooled_external,Abs. λmax (nm),GATv2,rho,190,0.5841,0.4894,0.6633
+pooled_external,Abs. λmax (nm),MLP,MAE,190,32.9046,28.9705,37.0245
+pooled_external,Abs. λmax (nm),MLP,R2,190,0.4949,0.2977,0.6319
+pooled_external,Abs. λmax (nm),MLP,rho,190,0.701,0.6074,0.7769
+pooled_external,Abs. λmax (nm),RF,MAE,190,35.3142,30.9365,39.905
+pooled_external,Abs. λmax (nm),RF,R2,190,0.4384,0.2428,0.5818
+pooled_external,Abs. λmax (nm),RF,rho,190,0.6743,0.5601,0.7676
+pooled_external,Abs. λmax (nm),Transformer,MAE,190,47.4996,42.7031,52.3682
+pooled_external,Abs. λmax (nm),Transformer,R2,190,-0.0094,-0.372,0.2303
+pooled_external,Abs. λmax (nm),Transformer,rho,190,0.6648,0.5655,0.7401
+pooled_external,Abs. λmax (nm),XGBoost,MAE,190,35.2915,31.2733,39.3769
+pooled_external,Abs. λmax (nm),XGBoost,R2,190,0.4456,0.2521,0.5883
+pooled_external,Abs. λmax (nm),XGBoost,rho,190,0.6982,0.597,0.7802
+pooled_external,Em. λmax (nm),1D-CNN,MAE,190,44.3328,39.4677,49.5026
+pooled_external,Em. λmax (nm),1D-CNN,R2,190,0.2457,-0.0072,0.4327
+pooled_external,Em. λmax (nm),1D-CNN,rho,190,0.5929,0.4796,0.6887
+pooled_external,Em. λmax (nm),GATv2,MAE,190,46.651,43.0582,50.487
+pooled_external,Em. λmax (nm),GATv2,R2,190,0.2009,-0.0021,0.3425
+pooled_external,Em. λmax (nm),GATv2,rho,190,0.5267,0.414,0.6231
+pooled_external,Em. λmax (nm),MLP,MAE,190,37.369,32.6364,42.4155
+pooled_external,Em. λmax (nm),MLP,R2,190,0.4211,0.2035,0.5829
+pooled_external,Em. λmax (nm),MLP,rho,190,0.6651,0.5582,0.749
+pooled_external,Em. λmax (nm),RF,MAE,190,37.7839,33.4043,42.2696
+pooled_external,Em. λmax (nm),RF,R2,190,0.4716,0.2791,0.6028
+pooled_external,Em. λmax (nm),RF,rho,190,0.6583,0.5368,0.7506
+pooled_external,Em. λmax (nm),Transformer,MAE,190,46.1914,41.1096,51.6637
+pooled_external,Em. λmax (nm),Transformer,R2,190,0.1327,-0.1691,0.3505
+pooled_external,Em. λmax (nm),Transformer,rho,190,0.6005,0.4802,0.6909
+pooled_external,Em. λmax (nm),XGBoost,MAE,190,37.6588,33.5498,42.1166
+pooled_external,Em. λmax (nm),XGBoost,R2,190,0.4741,0.268,0.6082
+pooled_external,Em. λmax (nm),XGBoost,rho,190,0.6765,0.5668,0.761
+pooled_external,log ε,1D-CNN,MAE,134,0.1733,0.1527,0.1964
+pooled_external,log ε,1D-CNN,R2,134,0.3252,0.1606,0.4535
+pooled_external,log ε,1D-CNN,rho,134,0.6067,0.4796,0.7083
+pooled_external,log ε,GATv2,MAE,134,0.2179,0.1966,0.2407
+pooled_external,log ε,GATv2,R2,134,-0.0154,-0.1968,0.1071
+pooled_external,log ε,GATv2,rho,134,0.3655,0.2685,0.4576
+pooled_external,log ε,MLP,MAE,134,0.1975,0.1743,0.2208
+pooled_external,log ε,MLP,R2,134,0.1674,0.0149,0.2803
+pooled_external,log ε,MLP,rho,134,0.4797,0.3459,0.5946
+pooled_external,log ε,RF,MAE,134,0.2037,0.1802,0.2311
+pooled_external,log ε,RF,R2,134,0.1191,0.0255,0.1964
+pooled_external,log ε,RF,rho,134,0.3989,0.2727,0.5121
+pooled_external,log ε,Transformer,MAE,134,0.1795,0.1584,0.2011
+pooled_external,log ε,Transformer,R2,134,0.2443,0.0716,0.374
+pooled_external,log ε,Transformer,rho,134,0.573,0.4595,0.6628
+pooled_external,log ε,XGBoost,MAE,134,0.1983,0.1737,0.2257
+pooled_external,log ε,XGBoost,R2,134,0.1162,-0.0398,0.2406
+pooled_external,log ε,XGBoost,rho,134,0.4339,0.2872,0.5608
+pooled_external,ΦF (quantum yield),1D-CNN,MAE,181,0.3308,0.3059,0.3569
+pooled_external,ΦF (quantum yield),1D-CNN,R2,181,-0.1402,-0.2747,-0.0242
+pooled_external,ΦF (quantum yield),1D-CNN,rho,181,0.0945,-0.034,0.2164
+pooled_external,ΦF (quantum yield),GATv2,MAE,181,0.3148,0.2955,0.3348
+pooled_external,ΦF (quantum yield),GATv2,R2,181,0.0181,-0.0427,0.0584
+pooled_external,ΦF (quantum yield),GATv2,rho,181,0.174,0.1042,0.2415
+pooled_external,ΦF (quantum yield),MLP,MAE,181,0.3022,0.2777,0.3283
+pooled_external,ΦF (quantum yield),MLP,R2,181,0.0159,-0.1344,0.1395
+pooled_external,ΦF (quantum yield),MLP,rho,181,0.3201,0.1954,0.4329
+pooled_external,ΦF (quantum yield),RF,MAE,181,0.3302,0.3041,0.3576
+pooled_external,ΦF (quantum yield),RF,R2,181,-0.1171,-0.2417,-0.015
+pooled_external,ΦF (quantum yield),RF,rho,181,0.0806,-0.0521,0.2057
+pooled_external,ΦF (quantum yield),Transformer,MAE,181,0.317,0.2934,0.3427
+pooled_external,ΦF (quantum yield),Transformer,R2,181,-0.1233,-0.2697,-0.0075
+pooled_external,ΦF (quantum yield),Transformer,rho,181,0.1977,0.0936,0.299
+pooled_external,ΦF (quantum yield),XGBoost,MAE,181,0.3367,0.309,0.3661
+pooled_external,ΦF (quantum yield),XGBoost,R2,181,-0.1846,-0.3313,-0.0597
+pooled_external,ΦF (quantum yield),XGBoost,rho,181,0.0688,-0.0673,0.2006

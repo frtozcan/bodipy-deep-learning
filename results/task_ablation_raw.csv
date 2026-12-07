@@ -1,0 +1,41 @@
+seed,variant,target,R2,MAE,RMSE
+0,multi-task,Abs. λmax (nm),0.9188,16.7,23.382
+0,multi-task,Em. λmax (nm),0.9302,14.979,20.653
+0,multi-task,ΦF (quantum yield),0.6018,0.193,0.233
+0,multi-task,log ε,0.5832,0.141,0.198
+0,single-task,Abs. λmax (nm),0.9207,16.48,23.117
+0,single-task,Em. λmax (nm),0.9164,16.849,22.596
+0,single-task,ΦF (quantum yield),0.5306,0.212,0.253
+0,single-task,log ε,0.6754,0.128,0.174
+1,multi-task,Abs. λmax (nm),0.9219,15.919,22.936
+1,multi-task,Em. λmax (nm),0.9402,13.344,19.115
+1,multi-task,ΦF (quantum yield),0.5763,0.195,0.24
+1,multi-task,log ε,0.6344,0.14,0.185
+1,single-task,Abs. λmax (nm),0.9324,15.26,21.334
+1,single-task,Em. λmax (nm),0.9214,15.944,21.913
+1,single-task,ΦF (quantum yield),0.6083,0.183,0.231
+1,single-task,log ε,0.6572,0.141,0.179
+2,multi-task,Abs. λmax (nm),0.9084,17.829,24.841
+2,multi-task,Em. λmax (nm),0.9362,14.001,19.744
+2,multi-task,ΦF (quantum yield),0.5418,0.198,0.25
+2,multi-task,log ε,0.6202,0.146,0.189
+2,single-task,Abs. λmax (nm),0.9223,15.444,22.878
+2,single-task,Em. λmax (nm),0.9103,17.756,23.41
+2,single-task,ΦF (quantum yield),0.5761,0.192,0.241
+2,single-task,log ε,0.6529,0.14,0.18
+3,multi-task,Abs. λmax (nm),0.9101,17.262,24.612
+3,multi-task,Em. λmax (nm),0.9372,13.037,19.583
+3,multi-task,ΦF (quantum yield),0.586,0.193,0.238
+3,multi-task,log ε,0.6522,0.135,0.18
+3,single-task,Abs. λmax (nm),0.9068,18.881,25.06
+3,single-task,Em. λmax (nm),0.9181,15.87,22.358
+3,single-task,ΦF (quantum yield),0.5907,0.192,0.236
+3,single-task,log ε,0.6372,0.14,0.184
+4,multi-task,Abs. λmax (nm),0.9106,17.508,24.539
+4,multi-task,Em. λmax (nm),0.9295,14.141,20.747
+4,multi-task,ΦF (quantum yield),0.5944,0.19,0.235
+4,multi-task,log ε,0.6385,0.139,0.184
+4,single-task,Abs. λmax (nm),0.9071,18.575,25.014
+4,single-task,Em. λmax (nm),0.9217,16.357,21.864
+4,single-task,ΦF (quantum yield),0.6118,0.186,0.23
+4,single-task,log ε,0.6573,0.135,0.179

@@ -39,7 +39,7 @@ def featurize_external(df, vocab):
             'solv_desc': global_desc(solv).astype(np.float32),
             'token_ids': encode_pair(chrom, solv, vocab),
             'targets': np.array([r[k] for k in TARGET_NAMES], dtype=np.float32),
-            'mask': np.ones(len(TARGET_NAMES), dtype=np.float32),
+            'mask': (~np.isnan(np.array([r[k] for k in TARGET_NAMES], dtype=np.float32))).astype(np.float32),
         })
     return out
 
@@ -48,10 +48,13 @@ def main():
     vocab = meta['vocab']
     df = pd.read_csv(EXT)
 
-    # --- Sızıntı kontrolü: bu bileşikler Deep4Chem'de var mı? ---
+    # --- Sızıntı kontrolü: bu bileşikler Deep4Chem'de var mı? (InChIKey ile) ---
+    from rdkit import Chem
+    def canon(s):                                     # molekül kimliği = InChIKey
+        return Chem.MolToInchiKey(Chem.MolFromSmiles(s))
     train_canon = {canon(s['chromophore']) for s in train_samples if s['split'] == 'train'}
     all_canon = {canon(s['chromophore']) for s in train_samples}
-    print("=== SIZINTI KONTROLÜ (Deep4Chem'de var mı?) ===")
+    print("=== SIZINTI KONTROLÜ (Deep4Chem'de var mı? InChIKey) ===")
     n_overlap = 0
     for _, r in df.iterrows():
         c = canon(r[SMILES_COL])

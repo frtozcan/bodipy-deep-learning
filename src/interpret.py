@@ -5,6 +5,9 @@ Test edilen hipotezler:
   H1 meso-alkil >> meso-aril (ΦF)
   H2 EDG (OMe, NMe2) > fenil > EWG (CN, NO2)
   H3 ağır atom serisi F > Cl > Br > I (ΦF azalır)
+altı model (MLP, 1D-CNN, Transformer, GATv2 + RF, XGBoost; ağaçlar yalnız ΦF için, ana split'in
+train kısmında 5 seed ile eğitilir). H1 artık halojenli arilleri de içerir. Her hipotez için
+'strict' (her adım seed s.s.'sinden büyük), 'mean' (yalnız ortalamalarda sağlanır), 'fail' notu verilir.
 Çıktı: results/probe_predictions.csv, probe_summary.csv, probe_QY.png, probe_heavy_atom.png
 Çalıştır: python src/interpret.py
 """
@@ -30,6 +33,7 @@ from feature_extraction import TARGET_NAMES
 SEEDS = [0, 1, 2, 3, 4]
 SOLVENT = 'ClC(Cl)Cl'          # CHCl3 (Derin 2018 ile aynı)
 QY_IDX = TARGET_NAMES.index('QY')
+PER_SEED = {}                  # model -> [seed, yapi, 4] tahminler (H1/H2 sinif s.s. icin)
 
 def core(meso, r35):
     """meso-substitue 3,5-dialkil BODIPY (Derin 2018 ile aynı iskelet)."""
@@ -80,6 +84,7 @@ def ensemble_predict(df, meta):
     loaders, in_dim = make_loaders(df, meta)
     specs = [
         ('1D-CNN', 'seq', fwd_seq, lambda: CNN1D(meta['vocab_size'])),
+        ('Transformer', 'seq', fwd_seq, lambda: SMILESTransformer(meta['vocab_size'])),
         ('GATv2', 'graph', fwd_graph, lambda: GATv2Net()),
         ('MLP', 'mlp', fwd_mlp, lambda: MLP(in_dim)),
     ]
@@ -95,7 +100,37 @@ def ensemble_predict(df, meta):
             per_seed.append(destandardize(ps, meta))
         if per_seed:
             arr = np.stack(per_seed)                    # [seed, n, 4]
+            PER_SEED[name] = arr
             out[name] = (arr.mean(0), arr.std(0), len(per_seed))
+    out.update(tree_predict(df, meta))
+    return out
+
+def tree_predict(df, meta):
+    """RF ve XGBoost (baselines.py ile ayni ayarlar, ayni MLP girdisi); yalniz ΦF, 5 seed."""
+    from sklearn.ensemble import RandomForestRegressor
+    from xgboost import XGBRegressor
+    samples, _ = load_features()
+    tr = [x for x in samples if x['split'] == 'train']
+    Xtr = MLPDataset(tr, meta).X
+    ytr = np.array([x['targets'][QY_IDX] for x in tr], dtype=float)
+    ok = np.array([x['mask'][QY_IDX] > 0 for x in tr])
+    Xp = MLPDataset(featurize_external(df, meta['vocab']), meta).X
+    makers = {
+        'RF': lambda sd: RandomForestRegressor(n_estimators=500, max_features=0.3, n_jobs=-1, random_state=sd),
+        'XGBoost': lambda sd: XGBRegressor(n_estimators=800, learning_rate=0.05, max_depth=6, subsample=0.8,
+                                           colsample_bytree=0.5, tree_method='hist', random_state=sd),
+    }
+    out = {}
+    for name, mk in makers.items():
+        per_seed = []
+        for sd in SEEDS:
+            yp = mk(sd).fit(Xtr[ok], ytr[ok]).predict(Xp)
+            arr = np.full((len(df), len(TARGET_NAMES)), np.nan); arr[:, QY_IDX] = yp
+            per_seed.append(arr)
+        arr = np.stack(per_seed)
+        PER_SEED[name] = arr
+        out[name] = (arr.mean(0), arr.std(0), len(per_seed))
+        print(f'  {name} tamam')
     return out
 
 CLS_COLOR = {'alkyl': '#2ca02c', 'EDG': '#1f77b4', 'neutral': '#7f7f7f',
@@ -140,26 +175,38 @@ def plot_heavy_atom(df, preds, fname='probe_heavy_atom.png'):
     return out
 
 def hypothesis_tests(df, preds):
-    """H1 alkil>aril, H2 EDG>fenil>EWG, H3 F>Cl>Br>I (ΦF)."""
+    """H1 alkil > her aril sinifi (notr, EDG, EWG, halojen), H2 EDG > fenil > EWG, H3 F > Cl > Br > I (ΦF).
+    Not: 'strict' = siralamanin her adimi, iki tarafin seed s.s.'sinden buyuk; 'mean' = siralama yalniz
+    ortalamalarda saglanir; 'fail' = saglanmaz. Sinif s.s.: her seed'de once sinif ortalamasi, sonra bu
+    5 sinif ortalamasinin s.s.'si. H3 tek yapilar uzerinden (yapi s.s.)."""
+    def grade(seq):                      # seq: [(ort, ss), ...] beklenen azalan sira
+        if not all(seq[i][0] > seq[i + 1][0] for i in range(len(seq) - 1)):
+            return 'fail'
+        ok = all(seq[i][0] - seq[i + 1][0] > max(seq[i][1], seq[i + 1][1]) for i in range(len(seq) - 1))
+        return 'strict' if ok else 'mean'
     lines = []
     for name in preds:
-        mu, _, _ = preds[name]
-        d = df.copy(); d['QY_pred'] = mu[:, QY_IDX]
-        g = d.groupby('meso_class')['QY_pred'].mean()
-        alkyl = g.get('alkyl', np.nan); neutral = g.get('neutral', np.nan)
-        edg = g.get('EDG', np.nan); ewg = g.get('EWG', np.nan)
-        hv = [d.loc[(d.label == f'4-{x}-phenyl') & (d.r35 == 'Me'), 'QY_pred'].values[0]
+        mu, sdv, _ = preds[name]
+        arr = PER_SEED[name][:, :, QY_IDX]                 # [seed, yapi]
+        d = df.copy(); d['QY_pred'] = mu[:, QY_IDX]; d['QY_sd'] = sdv[:, QY_IDX]
+        cls = {}
+        for c in d['meso_class'].unique():
+            idx = np.where(d['meso_class'].values == c)[0]
+            per_seed_mean = arr[:, idx].mean(axis=1)       # her seed'de sinif ortalamasi
+            cls[c] = (float(per_seed_mean.mean()), float(per_seed_mean.std()))
+        hv = [tuple(d.loc[(d.label == f'4-{x}-phenyl') & (d.r35 == 'Me'), ['QY_pred', 'QY_sd']].values[0])
               for x in ['F', 'Cl', 'Br', 'I']]
-        h1 = alkyl > max(neutral, edg, ewg)
-        h2 = (edg > neutral) and (neutral > ewg)
-        h3 = all(hv[i] >= hv[i + 1] for i in range(3))
+        aryl_best = max(['neutral', 'EDG', 'EWG', 'halogen'], key=lambda c: cls[c][0])
+        h1 = grade([cls['alkyl'], cls[aryl_best]])
+        h2 = grade([cls['EDG'], cls['neutral'], cls['EWG']])
+        h3 = grade(hv)
         lines.append({'model': name,
-                      'alkyl': round(alkyl, 3), 'EDG': round(edg, 3),
-                      'neutral': round(neutral, 3), 'EWG': round(ewg, 3),
-                      'F': round(hv[0], 3), 'Cl': round(hv[1], 3),
-                      'Br': round(hv[2], 3), 'I': round(hv[3], 3),
-                      'H1_alkyl>aryl': bool(h1), 'H2_EDG>Ph>EWG': bool(h2),
-                      'H3_F>Cl>Br>I': bool(h3)})
+                      'alkyl': round(cls['alkyl'][0], 3), 'EDG': round(cls['EDG'][0], 3),
+                      'neutral': round(cls['neutral'][0], 3), 'EWG': round(cls['EWG'][0], 3),
+                      'halogen': round(cls['halogen'][0], 3),
+                      'F': round(hv[0][0], 3), 'Cl': round(hv[1][0], 3),
+                      'Br': round(hv[2][0], 3), 'I': round(hv[3][0], 3), 'I_sd': round(hv[3][1], 3),
+                      'H1_alkyl>aryl': h1, 'H2_EDG>Ph>EWG': h2, 'H3_F>Cl>Br>I': h3})
     return pd.DataFrame(lines)
 
 if __name__ == '__main__':

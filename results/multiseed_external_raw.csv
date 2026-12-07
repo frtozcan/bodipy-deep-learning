@@ -1,81 +1,81 @@
 seed,model,target,MAE,RMSE,Spearman_rho
-0,MLP,Abs. λmax (nm),13.6677,15.5589,0.4579
-0,MLP,Em. λmax (nm),14.7372,17.3352,0.0476
-0,MLP,ΦF (quantum yield),0.2708,0.3516,0.381
-0,MLP,log ε,0.0618,0.0763,0.0
-0,1D-CNN,Abs. λmax (nm),9.8167,10.74,0.5302
-0,1D-CNN,Em. λmax (nm),12.9116,16.2041,0.0238
-0,1D-CNN,ΦF (quantum yield),0.1563,0.2084,0.7143
-0,1D-CNN,log ε,0.0513,0.0588,0.3095
-0,Transformer,Abs. λmax (nm),10.1112,11.1353,0.8675
-0,Transformer,Em. λmax (nm),13.332,16.3736,0.7381
-0,Transformer,ΦF (quantum yield),0.1526,0.1736,0.2143
-0,Transformer,log ε,0.0629,0.073,-0.1429
-0,GATv2,Abs. λmax (nm),6.5671,7.6533,0.5181
-0,GATv2,Em. λmax (nm),15.8867,18.5006,0.381
-0,GATv2,ΦF (quantum yield),0.1706,0.2311,0.9524
-0,GATv2,log ε,0.0904,0.0953,0.8095
-1,MLP,Abs. λmax (nm),8.9731,11.2057,0.1687
-1,MLP,Em. λmax (nm),19.7131,23.4512,-0.0476
-1,MLP,ΦF (quantum yield),0.2479,0.3123,0.2857
-1,MLP,log ε,0.0468,0.0607,0.381
-1,1D-CNN,Abs. λmax (nm),4.8868,8.4498,0.0723
-1,1D-CNN,Em. λmax (nm),11.7272,13.3597,-0.0714
-1,1D-CNN,ΦF (quantum yield),0.1476,0.2001,0.8571
-1,1D-CNN,log ε,0.0501,0.0545,-0.3095
-1,Transformer,Abs. λmax (nm),10.9591,12.1036,0.8916
-1,Transformer,Em. λmax (nm),12.7382,14.5144,0.8571
-1,Transformer,ΦF (quantum yield),0.2068,0.2523,0.3571
-1,Transformer,log ε,0.1331,0.1577,0.2143
-1,GATv2,Abs. λmax (nm),13.5347,15.6418,0.5181
-1,GATv2,Em. λmax (nm),24.8034,27.7165,0.2381
-1,GATv2,ΦF (quantum yield),0.1377,0.1902,0.9286
-1,GATv2,log ε,0.025,0.0372,0.7619
-2,MLP,Abs. λmax (nm),6.434,7.0021,0.5784
-2,MLP,Em. λmax (nm),27.2742,30.1038,-0.0476
-2,MLP,ΦF (quantum yield),0.2422,0.3139,0.1667
-2,MLP,log ε,0.0852,0.1092,-0.6905
-2,1D-CNN,Abs. λmax (nm),9.9134,11.1121,0.7952
-2,1D-CNN,Em. λmax (nm),21.5622,22.9595,0.4762
-2,1D-CNN,ΦF (quantum yield),0.1413,0.1821,0.7143
-2,1D-CNN,log ε,0.0696,0.0844,-0.7143
-2,Transformer,Abs. λmax (nm),11.8363,13.7243,0.5061
-2,Transformer,Em. λmax (nm),11.8866,14.1171,0.5238
-2,Transformer,ΦF (quantum yield),0.1354,0.179,0.6667
-2,Transformer,log ε,0.0723,0.0923,0.3333
-2,GATv2,Abs. λmax (nm),11.5161,14.3779,-0.4338
-2,GATv2,Em. λmax (nm),21.8355,25.1754,-0.5476
-2,GATv2,ΦF (quantum yield),0.1338,0.1745,0.881
-2,GATv2,log ε,0.0756,0.0903,-0.2619
-3,MLP,Abs. λmax (nm),9.3644,10.6315,0.3012
-3,MLP,Em. λmax (nm),19.6656,22.8478,-0.1905
-3,MLP,ΦF (quantum yield),0.2122,0.2709,0.2857
-3,MLP,log ε,0.087,0.1151,-0.2619
-3,1D-CNN,Abs. λmax (nm),13.9641,15.6139,0.8314
-3,1D-CNN,Em. λmax (nm),14.8582,16.6926,0.2381
-3,1D-CNN,ΦF (quantum yield),0.1122,0.142,0.8571
-3,1D-CNN,log ε,0.0584,0.0719,-0.2619
-3,Transformer,Abs. λmax (nm),8.1878,9.8686,0.747
-3,Transformer,Em. λmax (nm),14.9629,15.7138,0.6667
-3,Transformer,ΦF (quantum yield),0.1788,0.2072,0.381
-3,Transformer,log ε,0.0618,0.0727,-0.381
-3,GATv2,Abs. λmax (nm),22.2093,22.8806,0.7711
-3,GATv2,Em. λmax (nm),32.7515,34.4122,0.3571
-3,GATv2,ΦF (quantum yield),0.2392,0.3223,0.4762
-3,GATv2,log ε,0.0298,0.0365,0.7381
-4,MLP,Abs. λmax (nm),9.3271,11.5541,0.3735
-4,MLP,Em. λmax (nm),22.0929,25.784,-0.0476
-4,MLP,ΦF (quantum yield),0.2305,0.2938,0.2143
-4,MLP,log ε,0.0654,0.0858,-0.3571
-4,1D-CNN,Abs. λmax (nm),8.3388,10.2617,0.3494
-4,1D-CNN,Em. λmax (nm),14.4785,18.2005,0.1905
-4,1D-CNN,ΦF (quantum yield),0.1167,0.1481,0.881
-4,1D-CNN,log ε,0.0615,0.0761,-0.1905
-4,Transformer,Abs. λmax (nm),6.1821,7.8271,0.9037
-4,Transformer,Em. λmax (nm),9.5331,12.0448,0.8571
-4,Transformer,ΦF (quantum yield),0.2665,0.2829,0.2857
-4,Transformer,log ε,0.1119,0.1413,0.1667
-4,GATv2,Abs. λmax (nm),13.4611,16.9611,-0.3856
-4,GATv2,Em. λmax (nm),25.6095,27.8083,-0.4048
-4,GATv2,ΦF (quantum yield),0.1288,0.1521,0.881
-4,GATv2,log ε,0.053,0.0625,0.1667
+0,MLP,Abs. λmax (nm),8.4627,9.2965,0.494
+0,MLP,Em. λmax (nm),22.1974,25.2729,0.0476
+0,MLP,ΦF (quantum yield),0.2439,0.3126,0.2381
+0,MLP,log ε,0.0971,0.1135,-0.0476
+0,1D-CNN,Abs. λmax (nm),4.3675,5.8501,0.0964
+0,1D-CNN,Em. λmax (nm),10.6525,14.1301,0.1429
+0,1D-CNN,ΦF (quantum yield),0.1411,0.1864,0.7619
+0,1D-CNN,log ε,0.0515,0.0622,0.6905
+0,Transformer,Abs. λmax (nm),5.3879,6.0947,0.7952
+0,Transformer,Em. λmax (nm),11.6255,13.4351,0.7381
+0,Transformer,ΦF (quantum yield),0.1635,0.1878,0.2857
+0,Transformer,log ε,0.0805,0.09,-0.0238
+0,GATv2,Abs. λmax (nm),20.6907,28.0505,0.7711
+0,GATv2,Em. λmax (nm),25.8006,30.6415,0.7143
+0,GATv2,ΦF (quantum yield),0.128,0.1504,0.8571
+0,GATv2,log ε,0.0674,0.0896,0.0
+1,MLP,Abs. λmax (nm),5.2053,7.0546,0.4097
+1,MLP,Em. λmax (nm),16.8508,19.3517,-0.2857
+1,MLP,ΦF (quantum yield),0.2283,0.2855,0.2381
+1,MLP,log ε,0.0627,0.0852,0.0238
+1,1D-CNN,Abs. λmax (nm),12.434,15.5276,0.7711
+1,1D-CNN,Em. λmax (nm),18.5483,21.1825,0.2619
+1,1D-CNN,ΦF (quantum yield),0.1557,0.2071,0.8571
+1,1D-CNN,log ε,0.0636,0.0705,-0.3095
+1,Transformer,Abs. λmax (nm),13.2577,15.6121,0.8555
+1,Transformer,Em. λmax (nm),22.6634,23.4664,0.7857
+1,Transformer,ΦF (quantum yield),0.2474,0.2948,0.3095
+1,Transformer,log ε,0.0715,0.0936,0.2381
+1,GATv2,Abs. λmax (nm),8.7378,11.9998,0.482
+1,GATv2,Em. λmax (nm),19.8343,21.8196,0.5
+1,GATv2,ΦF (quantum yield),0.1369,0.1717,0.881
+1,GATv2,log ε,0.0872,0.0897,0.8571
+2,MLP,Abs. λmax (nm),8.6905,10.3632,0.7711
+2,MLP,Em. λmax (nm),24.8786,29.3912,0.0238
+2,MLP,ΦF (quantum yield),0.2502,0.3274,0.1905
+2,MLP,log ε,0.0734,0.0879,-0.3571
+2,1D-CNN,Abs. λmax (nm),12.377,12.6662,0.9037
+2,1D-CNN,Em. λmax (nm),14.8787,15.715,0.2857
+2,1D-CNN,ΦF (quantum yield),0.1098,0.1531,0.8095
+2,1D-CNN,log ε,0.0722,0.0856,0.2619
+2,Transformer,Abs. λmax (nm),13.59,14.3862,0.9278
+2,Transformer,Em. λmax (nm),16.5577,17.8991,0.5952
+2,Transformer,ΦF (quantum yield),0.0992,0.1266,0.6667
+2,Transformer,log ε,0.0664,0.0903,0.0952
+2,GATv2,Abs. λmax (nm),8.8913,10.4803,-0.0843
+2,GATv2,Em. λmax (nm),18.5354,20.9053,-0.119
+2,GATv2,ΦF (quantum yield),0.1201,0.139,0.8095
+2,GATv2,log ε,0.0343,0.0407,0.7857
+3,MLP,Abs. λmax (nm),11.6405,13.3657,0.4579
+3,MLP,Em. λmax (nm),12.3576,15.5852,0.119
+3,MLP,ΦF (quantum yield),0.2369,0.2943,0.2857
+3,MLP,log ε,0.1182,0.148,-0.2857
+3,1D-CNN,Abs. λmax (nm),10.9247,16.1685,0.2651
+3,1D-CNN,Em. λmax (nm),22.0654,27.6055,-0.1667
+3,1D-CNN,ΦF (quantum yield),0.1335,0.1725,0.8571
+3,1D-CNN,log ε,0.0791,0.0906,0.4048
+3,Transformer,Abs. λmax (nm),11.6381,14.1873,0.7952
+3,Transformer,Em. λmax (nm),12.5067,14.8186,0.7857
+3,Transformer,ΦF (quantum yield),0.2023,0.2154,0.2381
+3,Transformer,log ε,0.0665,0.0841,-0.0714
+3,GATv2,Abs. λmax (nm),23.4959,29.1026,0.0964
+3,GATv2,Em. λmax (nm),37.7555,42.6504,-0.2857
+3,GATv2,ΦF (quantum yield),0.1993,0.2405,0.7619
+3,GATv2,log ε,0.0984,0.1005,0.9524
+4,MLP,Abs. λmax (nm),10.0533,12.3765,0.4579
+4,MLP,Em. λmax (nm),18.1077,20.5368,-0.1667
+4,MLP,ΦF (quantum yield),0.2352,0.3022,0.2143
+4,MLP,log ε,0.0741,0.1016,-0.1905
+4,1D-CNN,Abs. λmax (nm),8.1107,9.0264,0.3494
+4,1D-CNN,Em. λmax (nm),17.5604,20.67,-0.3571
+4,1D-CNN,ΦF (quantum yield),0.1338,0.1759,0.8333
+4,1D-CNN,log ε,0.0456,0.0631,-0.119
+4,Transformer,Abs. λmax (nm),5.3829,7.3817,0.8314
+4,Transformer,Em. λmax (nm),13.1964,15.4317,0.4048
+4,Transformer,ΦF (quantum yield),0.233,0.2616,0.0
+4,Transformer,log ε,0.0664,0.0797,0.2619
+4,GATv2,Abs. λmax (nm),6.7822,8.1441,0.482
+4,GATv2,Em. λmax (nm),18.9924,20.6337,0.0476
+4,GATv2,ΦF (quantum yield),0.212,0.2345,0.9524
+4,GATv2,log ε,0.0644,0.0719,0.4762

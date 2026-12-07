@@ -1,0 +1,17 @@
+trained_on,model,target,R2,MAE
+all BODIPY data,MLP,Abs. λmax (nm),0.889 ± 0.010,16.731 ± 0.932
+all BODIPY data,MLP,Em. λmax (nm),0.930 ± 0.007,13.729 ± 0.945
+all BODIPY data,MLP,log ε,0.564 ± 0.034,0.153 ± 0.003
+all BODIPY data,MLP,ΦF (quantum yield),0.555 ± 0.027,0.202 ± 0.004
+all BODIPY data,XGBoost,Abs. λmax (nm),0.896 ± 0.011,14.704 ± 0.692
+all BODIPY data,XGBoost,Em. λmax (nm),0.927 ± 0.006,13.322 ± 0.697
+all BODIPY data,XGBoost,log ε,0.546 ± 0.006,0.166 ± 0.002
+all BODIPY data,XGBoost,ΦF (quantum yield),0.634 ± 0.011,0.176 ± 0.003
+strict-core only,MLP,Abs. λmax (nm),0.894 ± 0.004,16.033 ± 0.598
+strict-core only,MLP,Em. λmax (nm),0.921 ± 0.004,14.441 ± 0.366
+strict-core only,MLP,log ε,0.535 ± 0.029,0.155 ± 0.004
+strict-core only,MLP,ΦF (quantum yield),0.586 ± 0.030,0.195 ± 0.007
+strict-core only,XGBoost,Abs. λmax (nm),0.889 ± 0.007,13.843 ± 0.360
+strict-core only,XGBoost,Em. λmax (nm),0.920 ± 0.003,12.095 ± 0.390
+strict-core only,XGBoost,log ε,0.506 ± 0.014,0.169 ± 0.002
+strict-core only,XGBoost,ΦF (quantum yield),0.654 ± 0.007,0.169 ± 0.002

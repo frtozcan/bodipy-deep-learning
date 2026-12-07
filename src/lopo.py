@@ -36,9 +36,29 @@ def load_with_refs():
     assert len(df) == len(samples), 'satir sayisi uyusmuyor'
     bad = sum(1 for i, s in enumerate(samples) if s['chromophore'] != df[SMILES_COL].iloc[i])
     assert bad == 0, f'{bad} satirda SMILES uyusmuyor'
+    # Molekul kimligi = InChIKey: ayni molekulun farkli SMILES/yuk yazimlarini birlestirir
+    from rdkit import Chem
+    keys = {smi: Chem.MolToInchiKey(Chem.MolFromSmiles(smi)) for smi in df[SMILES_COL].unique()}
+    df['mol_key'] = df[SMILES_COL].map(keys)
     for i, s in enumerate(samples):
         s['ref'] = df['Reference'].iloc[i]
+        s['mol_key'] = keys[s['chromophore']]
     return samples, meta, df
+
+def select_publications(df):
+    """aday yayinlar = >=MIN_MOL molekul (InChIKey) ve >=MIN_QY QY degeri, derleme haric; ilk N_FOLDS.
+    Siralama deterministik: molekul sayisi (azalan), esitlikte kayit sayisi (azalan), sonra DOI (artan).
+    (Esit molekul sayisinda secim boylece siralama algoritmasindan bagimsizdir.)"""
+    g = (df.groupby('Reference').agg(mol=('mol_key', 'nunique'), qy=('QY', 'count'), rec=('mol_key', 'size'))
+           .reset_index().sort_values(['mol', 'rec', 'Reference'], ascending=[False, False, True]))
+    return [r.Reference for r in g.itertuples()
+            if r.mol >= MIN_MOL and r.qy >= MIN_QY and r.Reference not in EXCLUDE][:N_FOLDS]
+
+def derin_keys():
+    """Derin 2018'in 8 bilesiginin InChIKey kumesi (yayin holdout'unun egitim havuzundan cikarilir)."""
+    from rdkit import Chem
+    ext = pd.read_csv(os.path.join(ROOT, 'data', 'external', 'derin2018.csv'))
+    return {Chem.MolToInchiKey(Chem.MolFromSmiles(s)) for s in ext[SMILES_COL]}
 
 def fold_meta(base, train_samples):
     """Standartlastirma istatistiklerini SADECE bu katmanin egitim setinden hesapla."""
@@ -68,7 +88,8 @@ def build_loaders(tr, va, te, meta):
     ts = np.array([meta['target_std'][k] for k in meta['target_names']], dtype=np.float32)
     out = {}
     out['mlp'] = {k: DataLoader(MLPDataset(v, meta), batch_size=256 if k == 'train' else n,
-                                shuffle=(k == 'train'), collate_fn=_mlp_collate)
+                                shuffle=(k == 'train'), collate_fn=_mlp_collate,
+                                drop_last=(k == 'train' and len(v) % 256 == 1))   # BatchNorm korumasi
                   for k, v in [('train', tr), ('val', va), ('test', te)]}
     out['seq'] = {k: DataLoader(SeqDataset(v, meta), batch_size=128 if k == 'train' else n,
                                 shuffle=(k == 'train'), collate_fn=_seq_collate)
@@ -103,29 +124,26 @@ def main():
     samples, base_meta, df = load_with_refs()
 
     # Aday yayinlar: >=5 molekul ve >=5 QY, derleme haric
-    g = df.groupby('Reference').agg(mol=(SMILES_COL, 'nunique'),
-                                    qy=('QY', 'count')).sort_values('mol', ascending=False)
-    cand = [r for r, row in g.iterrows()
-            if row['mol'] >= MIN_MOL and row['qy'] >= MIN_QY and r not in EXCLUDE][:N_FOLDS]
+    cand = select_publications(df)
     print(f"Aday yayin: {len(cand)} | cihaz: {DEVICE}")
 
     # Sizinti kontrolu: yayinlar arasi molekul ortusmesi
-    ref2mols = {r: set(df.loc[df['Reference'] == r, SMILES_COL]) for r in cand}
+    ref2mols = {r: set(df.loc[df['Reference'] == r, 'mol_key']) for r in cand}
     overlap = sum(len(ref2mols[a] & ref2mols[b]) for i, a in enumerate(cand) for b in cand[i+1:])
     print(f"Adaylar arasi ortusen molekul cifti: {overlap}")
 
     rows = []
     for fi, ref in enumerate(cand, 1):
-        test_mols = set(df.loc[df['Reference'] == ref, SMILES_COL])
+        test_mols = set(df.loc[df['Reference'] == ref, 'mol_key'])
         te = [s for s in samples if s['ref'] == ref]
         # SIZINTI ONLEME: test molekullerinin TUM kayitlari egitimden cikar
-        pool = [s for s in samples if s['chromophore'] not in test_mols]
-        pool_mols = sorted({s['chromophore'] for s in pool})
+        pool = [s for s in samples if s['mol_key'] not in test_mols]
+        pool_mols = sorted({s['mol_key'] for s in pool})
         rng = np.random.default_rng(SEED); rng.shuffle(pool_mols)
         n_val = max(int(0.12 * len(pool_mols)), 1)
         val_mols = set(pool_mols[:n_val])
-        tr = [s for s in pool if s['chromophore'] not in val_mols]
-        va = [s for s in pool if s['chromophore'] in val_mols]
+        tr = [s for s in pool if s['mol_key'] not in val_mols]
+        va = [s for s in pool if s['mol_key'] in val_mols]
         meta = fold_meta(base_meta, tr)
         n_mol = len(test_mols)
         print(f"\n[{fi}/{len(cand)}] {ref} | test {len(te)} kayit / {n_mol} mol "
@@ -138,7 +156,7 @@ def main():
                ('GATv2', 'graph', fwd_graph, lambda: GATv2Net())]
         for name, key, fwd, build in cfg:
             torch.manual_seed(SEED); np.random.seed(SEED)
-            m = fit(build(), L[key], fwd, name, patience=20)
+            m = fit(build(), L[key], fwd, name, patience=30)
             ps, ys, ms = predict(m, L[key]['test'], fwd)
             rows += score(ps, ys, ms, meta, ref, name, n_mol)
 
